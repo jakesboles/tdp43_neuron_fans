@@ -54,6 +54,16 @@ export SINGULARITY_TMPDIR=/projects/p32095/software/.scratch/$USER/singularity_t
 export SINGULARITY_CACHEDIR=/projects/p32095/software/.scratch/$USER/singularity_cache
 mkdir -p "$SINGULARITY_TMPDIR" "$SINGULARITY_CACHEDIR"
 
+# wf-single-cell v3.3.4's cat_tags_by_chrom fails with exit 141 (SIGPIPE)
+# unless jobs/patch_wf_single_cell.sh has been applied to Nextflow's copy of
+# the pipeline -- check before spending hours on the earlier steps.
+WF_COMMON_NF="${NXF_HOME:-${HOME}/.nextflow}/assets/epi2me-labs/wf-single-cell/modules/local/common.nf"
+if ! grep -qF "find tags -name '*.tsv.zst' -print -quit" "${WF_COMMON_NF}" 2>/dev/null; then
+  echo "ERROR: wf-single-cell is not patched (${WF_COMMON_NF})." >&2
+  echo "       Run on a login node, from the repo root: bash jobs/patch_wf_single_cell.sh" >&2
+  exit 1
+fi
+
 for f in "${SAMPLE_SHEET}" "${POOL_SHEET}"; do
   if [[ ! -f "${f}" ]]; then
     echo "ERROR: ${f} not found; submit this job from the repo root" >&2

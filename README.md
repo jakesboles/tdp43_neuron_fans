@@ -26,6 +26,12 @@ Sample sheets in this repo (submit every job **from the repo root**):
 2. `jobs/02_epi2me_single_cell.sh`: one task per pool (row of `pools.tsv`).
    It runs epi2me-labs/wf-single-cell (`--bam`) on the BAMs of every run in the pool.
 
+Before the first epi2me run, and again after any `nextflow drop`/`nextflow pull`
+of the pipeline, patch wf-single-cell v3.3.4 on a login node:
+`bash jobs/patch_wf_single_cell.sh`. Its `cat_tags_by_chrom` step otherwise fails
+with exit 141 (an `ls | head` SIGPIPE race under `pipefail`). Step 2 checks for the
+patch and stops if it's missing.
+
 ```bash
 mkdir -p /projects/b1169/boles/tdp43_neuron_fans/logs
 jid=$(sbatch --parsable jobs/01_basecalling.sh)          # or --array=5-12 for specific rows
